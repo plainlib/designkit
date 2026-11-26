@@ -150,7 +150,7 @@ begin
   Icon := TIcon.Create;
   try
     // MainInstance points to the exe even when called from a runtime package
-    Icon.LoadFromResourceName(MainInstance, 'MAINICON');
+    Icon.LoadFromResourceName(HInstance, 'MAINICON');
 
     // Pick the largest available icon explicitly, independent of request size
     for I := 0 to Icon.Count - 1 do

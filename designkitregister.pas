@@ -11,7 +11,7 @@ unit DesignKitRegister;
 interface
 
 uses
-  Forms, StdCtrls, ExtCtrls, Controls, Classes, LResources, PropEdits, GraphPropEdits, FormGrip, FlatButton, CalendarLite, AppDialogs;
+  Forms, ExtCtrls, Controls, Classes, LResources, PropEdits, GraphPropEdits, FormGrip, FlatButton, CalendarLite, AppDialogs;
 
 procedure Register;
 
