@@ -8,8 +8,8 @@ unit designkit;
 interface
 
 uses
-  FormGrip, FlatButton, CalendarLite, AppDialogs, DesignKitRegister, 
-  LocalizeMenu, LazarusPackageIntf;
+  FormGrip, FlatButton, CalendarLite, AppDialogs, LocalizeMenu, 
+  DesignKitRegister, LazarusPackageIntf;
 
 implementation
 

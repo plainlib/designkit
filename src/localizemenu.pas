@@ -62,6 +62,7 @@ type
     procedure SetParentMenu(AValue: TMenuItem);
     procedure SetCurrentLanguage(const AValue: string);
     procedure SetCustomPoFile(const AValue: string);
+    procedure SetAppName(const AValue: string);
     procedure MenuItemClick(Sender: TObject);
     procedure BuildMenu;
     procedure UpdateChecked;
@@ -79,7 +80,7 @@ type
     procedure SetLanguage(const ALangCode: string);
   published
     { Application name used for PO resource lookup, matches APP_NAME }
-    property AppName: string read FAppName write FAppName;
+    property AppName: string read FAppName write SetAppName;
     { Host-created TMenuItem that receives language items as children }
     property ParentMenu: TMenuItem read FParentMenu write SetParentMenu;
     { Language list, one entry per line as 'code=NativeName' }
@@ -207,6 +208,9 @@ end;
 procedure TLocalizeMenu.SetLanguages(AValue: TStrings);
 begin
   FLanguages.Assign(AValue);
+  FLanguages.NameValueSeparator := '=';
+  if FApplied then
+    BuildMenu;
 end;
 
 procedure TLocalizeMenu.SetPackages(AValue: TLocalizePackages);
@@ -228,6 +232,7 @@ procedure TLocalizeMenu.SetCurrentLanguage(const AValue: string);
 begin
   if FCurrentLanguage = AValue then Exit;
   FCurrentLanguage := AValue;
+  Localize.Language := AValue; // Keep the global in sync
   if FApplied then
     DoApply;
 end;
@@ -236,6 +241,14 @@ procedure TLocalizeMenu.SetCustomPoFile(const AValue: string);
 begin
   if FCustomPoFile = AValue then Exit;
   FCustomPoFile := AValue;
+  if FApplied then
+    DoApply;
+end;
+
+procedure TLocalizeMenu.SetAppName(const AValue: string);
+begin
+  if FAppName = AValue then Exit;
+  FAppName := AValue;
   if FApplied then
     DoApply;
 end;
@@ -251,6 +264,10 @@ procedure TLocalizeMenu.Loaded;
 begin
   inherited Loaded;
 
+  // Respect a language already chosen by the host (lpr or settings loader)
+  if FCurrentLanguage = '' then
+    FCurrentLanguage := Localize.Language;
+
   // Resolve initial language when the host has not set one explicitly
   if FCurrentLanguage = '' then
   begin
@@ -260,7 +277,14 @@ begin
       FCurrentLanguage := TLocalize.DEFAULT_LANG;
   end;
 
+  // Fall back to default when the resolved code is not in the configured list
+  if (FCurrentLanguage <> '') and (FLanguages.IndexOfName(FCurrentLanguage) < 0) then
+    FCurrentLanguage := TLocalize.DEFAULT_LANG;
+
   BuildMenu;
+  // Mark applied so later property changes (e.g. AppName set in FormCreate)
+  // re-trigger DoApply even if the first call exited early due to empty AppName
+  FApplied := True;
   DoApply;
 end;
 
@@ -285,7 +309,8 @@ begin
     if (Code = '') or (NativeName = '') then Continue;
     Item := TMenuItem.Create(FParentMenu);
     Item.Caption := NativeName;
-    Item.Hint := Code; // Store the language code in Hint for lookup
+    Item.Tag := i; // Index in Languages, used to look up the code
+    Item.AutoCheck := False; // Manage checkmark via UpdateChecked only
     Item.OnClick := @MenuItemClick;
     FParentMenu.Add(Item);
   end;
@@ -294,23 +319,36 @@ end;
 procedure TLocalizeMenu.UpdateChecked;
 var
   i: integer;
+  Idx: integer;
+  ItemCode: string;
 begin
   if FParentMenu = nil then Exit;
   for i := 0 to FParentMenu.Count - 1 do
+  begin
+    Idx := FParentMenu.Items[i].Tag;
+    ItemCode := '';
+    if (Idx >= 0) and (Idx < FLanguages.Count) then
+      ItemCode := FLanguages.Names[Idx];
     FParentMenu.Items[i].Checked :=
-      (FCustomPoFile = '') and (FParentMenu.Items[i].Hint = FCurrentLanguage);
+      (FCustomPoFile = '') and (ItemCode <> '') and (ItemCode = FCurrentLanguage);
+  end;
 end;
 
 procedure TLocalizeMenu.MenuItemClick(Sender: TObject);
 var
   Item: TMenuItem;
+  Idx: integer;
+  Code: string;
 begin
   if not (Sender is TMenuItem) then Exit;
   Item := TMenuItem(Sender);
-  if Item.Hint = '' then Exit;
+  Idx := Item.Tag;
+  if (Idx < 0) or (Idx >= FLanguages.Count) then Exit;
+  Code := FLanguages.Names[Idx];
+  if Code = '' then Exit;
   // Explicit language choice overrides any custom PO
   FCustomPoFile := '';
-  SetCurrentLanguage(Item.Hint);
+  SetCurrentLanguage(Code);
 end;
 
 procedure TLocalizeMenu.DoApply;
@@ -321,6 +359,9 @@ var
   i: integer;
   j: integer;
 begin
+  // Nothing to translate yet; AppName may be assigned later by the host
+  if FAppName = '' then Exit;
+
   // Reset to default first so untranslated entries do not leak from
   // the previous language into the new one
   Localize.Language := TLocalize.DEFAULT_LANG;
