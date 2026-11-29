@@ -73,6 +73,10 @@ SOFTWARE."/>
         <Type Value="Include"/>
       </Item>
       <Item>
+        <Filename Value="src\localizemenu.pas"/>
+        <UnitName Value="LocalizeMenu"/>
+      </Item>
+      <Item>
         <Filename Value="designkitregister.pas"/>
         <HasRegisterProc Value="True"/>
         <UnitName Value="DesignKitRegister"/>
@@ -80,13 +84,13 @@ SOFTWARE."/>
     </Files>
     <RequiredPkgs>
       <Item>
-        <PackageName Value="darkmode"/>
-      </Item>
-      <Item>
         <PackageName Value="LCL"/>
       </Item>
       <Item>
         <PackageName Value="IDEIntf"/>
+      </Item>
+      <Item>
+        <PackageName Value="darkmode"/>
       </Item>
       <Item>
         <PackageName Value="helpers"/>

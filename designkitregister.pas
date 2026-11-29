@@ -11,7 +11,7 @@ unit DesignKitRegister;
 interface
 
 uses
-  Forms, ExtCtrls, Controls, Classes, LResources, PropEdits, GraphPropEdits, FormGrip, FlatButton, CalendarLite, AppDialogs;
+  Forms, ExtCtrls, Controls, Classes, LResources, PropEdits, GraphPropEdits, FormGrip, FlatButton, CalendarLite, AppDialogs, LocalizeMenu;
 
 procedure Register;
 
@@ -54,10 +54,7 @@ end;
 
 procedure Register;
 begin
-  RegisterComponents('Common Controls', [TFormGrip]);
-  RegisterComponents('Common Controls', [TFlatButton]);
-  RegisterComponents('Common Controls', [TCalendarLite]);
-  RegisterComponents('Common Controls', [TAppDialogs]);
+  RegisterComponents('Common Controls', [TFormGrip, TFlatButton, TCalendarLite, TAppDialogs, TLocalizeMenu]);
 
   RegisterPropertyEditor(TypeInfo(TCaption), TFlatButton, 'Tooltip', TFlatButtonTooltipPropertyEditor);
 

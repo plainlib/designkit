@@ -9,7 +9,7 @@ interface
 
 uses
   FormGrip, FlatButton, CalendarLite, AppDialogs, DesignKitRegister, 
-  LazarusPackageIntf;
+  LocalizeMenu, LazarusPackageIntf;
 
 implementation
 
