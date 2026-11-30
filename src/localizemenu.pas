@@ -297,6 +297,9 @@ var
   NativeName: string;
   EqPos: integer;
 begin
+  // Do not build the menu in the IDE designer
+  if csDesigning in ComponentState then Exit;
+
   if FParentMenu = nil then Exit;
   FParentMenu.Clear;
   for i := 0 to FLanguages.Count - 1 do
