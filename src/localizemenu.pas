@@ -232,6 +232,10 @@ procedure TLocalizeMenu.SetCurrentLanguage(const AValue: string);
 begin
   if FCurrentLanguage = AValue then Exit;
   FCurrentLanguage := AValue;
+
+  // Do not change the global language in the IDE designer
+  if csDesigning in ComponentState then Exit;
+
   Localize.Language := AValue; // Keep the global in sync
   if FApplied then
     DoApply;
@@ -263,6 +267,9 @@ end;
 procedure TLocalizeMenu.Loaded;
 begin
   inherited Loaded;
+
+  // Do not resolve or apply the language in the IDE designer
+  if csDesigning in ComponentState then Exit;
 
   // Respect a language already chosen by the host (lpr or settings loader)
   if FCurrentLanguage = '' then
